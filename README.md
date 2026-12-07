@@ -50,7 +50,7 @@ in plies. Ties go to the centre-most column, so the agent is deterministic.
 
 ## Status
 
-- [ ] Connect 4 simulator with win detection and tests
+- [x] Connect 4 simulator with win detection and tests
 - [ ] Position heuristic
 - [ ] Alpha-beta agent (A1)
 - [ ] Five noisy opponent types
