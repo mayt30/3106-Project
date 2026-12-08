@@ -1,3 +1,5 @@
 # The code uses only the standard library (Python >= 3.10).
+# Optional, only for the figures written by the identification experiment:
+matplotlib>=3.5
 # Needed only to run the tests:
 pytest>=7

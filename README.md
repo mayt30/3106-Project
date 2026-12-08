@@ -5,7 +5,9 @@ is facing from the moves it sees and uses that belief to choose better moves.
 
 So far the repository contains the game simulator, a position heuristic, a
 depth-limited alpha-beta agent (A1 in the proposal), the five noisy opponent
-types, and a baseline experiment measuring A1 against each of them.
+types, a baseline experiment measuring A1 against each of them, the Bayesian
+belief tracker over opponent type, and an experiment measuring how quickly and
+how reliably that belief identifies the opponent.
 
 Python >= 3.10, standard library only.
 
@@ -14,7 +16,12 @@ python -m pytest tests -q     # run the tests
 python play.py                # play against the alpha-beta agent (you are X)
 python play.py --second --depth 5
 python -m experiments.baseline --games 100 --depth 2 3 4   # A1 vs each opponent type
+python -m experiments.identification --games 100           # how well is the opponent identified?
+python -m experiments.identification --games 100 --player random
 ```
+
+The core code needs only the standard library. `matplotlib` is optional and only
+used for the figures written by `experiments/identification.py`.
 
 ## What is here
 
@@ -26,11 +33,14 @@ python -m experiments.baseline --games 100 --depth 2 3 4   # A1 vs each opponent
 | `c4/agents.py` | `MinimaxAgent` (A1) and a `RandomAgent` for testing |
 | `c4/game.py` | game loop between two players |
 | `c4/opponents.py` | the five opponent types as move distributions, and `NoisyOpponent` (policy + epsilon-noise) |
-| `c4/metrics.py` | wins/draws/losses, mean score with confidence interval, win length |
+| `c4/belief.py` | `BeliefTracker`: Bayesian posterior over opponent types, updated after every observed opponent move |
+| `c4/metrics.py` | wins/draws/losses, score with confidence interval, win length; identification accuracy, moves-to-threshold, confusion matrix, per-move KL |
+| `c4/plots.py` | optional figures (belief curves, confusion heatmap) |
 | `experiments/baseline.py` | plays A1 against every opponent type and records the results |
+| `experiments/identification.py` | plays games with a belief tracker watching the opponent; measures identification accuracy, speed and confusion |
 | `play.py` | terminal game: human vs alpha-beta |
-| `tests/` | win detection in all four directions, no wrap-around between columns, full columns, pruning correctness, tactical play, agent vs random; opponent distributions, noise formula, sampling; metrics and reproducibility of the baseline games |
-| `results/` | output of the experiment scripts (JSON) |
+| `tests/` | win detection in all four directions, no wrap-around between columns, full columns, pruning correctness, tactical play, agent vs random; opponent distributions, noise formula, sampling; belief updates against hand-computed Bayes, convergence on the true type, identification metrics (including tie handling), reproducibility of both experiments |
+| `results/` | output of the experiment scripts (JSON, text tables, figures) |
 
 ## Design notes
 
@@ -70,6 +80,18 @@ noiseless move distribution `pi(c | board)`.
 so every legal move has non-zero probability and the exact probability of any
 move is available (`move_probs`). Policies cache their distribution per position.
 
+**Belief.** `BeliefTracker` holds a distribution over the five types, uniform at
+the start. For every observed opponent move it multiplies each type's weight by
+the probability that type (with its noise) assigns to that move in the position it
+was played in, then renormalises:
+
+    P(type | moves) ∝ P(type) · Π_t P(move_t | board_t, type)
+
+This assumes moves are conditionally independent given the type, i.e. a type has
+no memory beyond the current position. Updates are done in log space. A type given
+prior 0 stays ruled out. `predict(board)` returns the posterior-weighted mixture
+of the types' move distributions, which a planning agent can use.
+
 ## Baseline results
 
 `python -m experiments.baseline --games 100 --depth 2 3 4` plays A1 against each
@@ -95,6 +117,46 @@ between depths against `ab2` and `ab4` are within the confidence intervals at 10
 games (about ±0.08–0.09), so run more games before comparing them. Full output,
 including depth 2 and 4, is in `results/baseline.json`.
 
+## Identification results
+
+`python -m experiments.identification --games 100` plays A1 (depth 3) against each
+type while a `BeliefTracker` watches the opponent's moves; the belief does not
+affect play yet, it is only measured. The tracker assumes the true noise (0.1).
+Top-1 accuracy counts a tie for the top belief as shared credit, so the uniform
+belief at the start is not scored as a correct guess for whichever type is listed
+first. Games last a different number of moves, so the number of games reaching
+each checkpoint is printed in brackets in the full output.
+
+| true type | accuracy at N=3 | N=5 | N=8 | reached 90% | median moves to 90% |
+|---|---|---|---|---|---|
+| random | 46% | 56% | 56% (16 games) | 41% | 5 |
+| blocker | 52% | 69% | 88% | 38% | 7 |
+| greedy | 80% | 100% (49 games) | 100% (7 games) | 96% | 4 |
+| ab2 | 81% | 90% | 96% | 94% | 3 |
+| ab4 | 86% | 96% | 99% | 94% | 5 |
+
+Observations:
+
+* `greedy`, `ab2` and `ab4` are identified after about 3 to 5 opponent moves
+  (median) and almost always correctly by move 8.
+* `random` and `blocker` are the hard pair. They behave identically unless a
+  position offers an immediate win or block, so the belief stays split between
+  them until one occurs. The mean per-move KL divergence between them is about
+  0.3 nats, against at least 0.77 for every other pair, and `ab2` against `ab4`
+  is the next hardest (0.77 to 0.88).
+* A1 wins quickly against weak opponents, which limits how many opponent moves
+  are observed (and so how often `random` reaches 90%). With `--player random`
+  the games are longer and `random` reaches 90% in 89% of games, though the faster
+  types then have fewer late observations because they win sooner.
+* Late checkpoints rest on few games (see the brackets in the output), and the
+  belief-curve figure only plots points backed by at least `--min-games` games
+  (default 10).
+
+Because A1's moves lead to particular positions, these numbers depend on who the
+opponent plays against and will change when the adaptive agent does the playing.
+Output is saved to `results/identification_<player>.json`, with a text copy and
+figures alongside.
+
 ## Status
 
 - [x] Connect 4 simulator with win detection and tests
@@ -102,7 +164,8 @@ including depth 2 and 4, is in `results/baseline.json`.
 - [x] Alpha-beta agent (A1)
 - [x] Five noisy opponent types
 - [x] Baseline: A1 against each opponent type
-- [ ] Bayesian belief update over opponent type
+- [x] Bayesian belief update over opponent type
+- [x] Identification experiments (accuracy by move, moves to threshold, confusion matrix)
 - [ ] Adaptive agent and known-type agent (A2)
 - [ ] Experiments (identification, playing strength, robustness)
 - [ ] Demo
