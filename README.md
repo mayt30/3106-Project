@@ -51,8 +51,8 @@ in plies. Ties go to the centre-most column, so the agent is deterministic.
 ## Status
 
 - [x] Connect 4 simulator with win detection and tests
-- [ ] Position heuristic
-- [ ] Alpha-beta agent (A1)
+- [x] Position heuristic
+- [x] Alpha-beta agent (A1)
 - [ ] Five noisy opponent types
 - [ ] Bayesian belief update over opponent type
 - [ ] Adaptive agent and known-type agent (A2)
