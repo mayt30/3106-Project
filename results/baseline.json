@@ -1,0 +1,193 @@
+{
+  "args": {
+    "games": 100,
+    "depth": [
+      2,
+      3,
+      4
+    ],
+    "eps": 0.1,
+    "seed": 0,
+    "opponents": [
+      "random",
+      "blocker",
+      "greedy",
+      "ab2",
+      "ab4"
+    ],
+    "out": "results"
+  },
+  "summary": {
+    "2": {
+      "random": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 12.02,
+        "score_as_first": 1.0,
+        "score_as_second": 1.0,
+        "mean_length": 12.02
+      },
+      "blocker": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 16.84,
+        "score_as_first": 1.0,
+        "score_as_second": 1.0,
+        "mean_length": 16.84
+      },
+      "greedy": {
+        "w": 99,
+        "d": 0,
+        "l": 1,
+        "score": 0.99,
+        "ci": 0.0196,
+        "win_length": 17.13131313131313,
+        "score_as_first": 1.0,
+        "score_as_second": 0.98,
+        "mean_length": 17.21
+      },
+      "ab2": {
+        "w": 74,
+        "d": 8,
+        "l": 18,
+        "score": 0.78,
+        "ci": 0.07669871267011281,
+        "win_length": 30.635135135135137,
+        "score_as_first": 0.82,
+        "score_as_second": 0.74,
+        "mean_length": 32.74
+      },
+      "ab4": {
+        "w": 64,
+        "d": 9,
+        "l": 27,
+        "score": 0.685,
+        "ci": 0.08660167959740105,
+        "win_length": 30.796875,
+        "score_as_first": 0.54,
+        "score_as_second": 0.83,
+        "mean_length": 33.23
+      }
+    },
+    "3": {
+      "random": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 11.48,
+        "score_as_first": 1.0,
+        "score_as_second": 1.0,
+        "mean_length": 11.48
+      },
+      "blocker": {
+        "w": 97,
+        "d": 0,
+        "l": 3,
+        "score": 0.97,
+        "ci": 0.033603535167561996,
+        "win_length": 14.824742268041238,
+        "score_as_first": 1.0,
+        "score_as_second": 0.94,
+        "mean_length": 14.91
+      },
+      "greedy": {
+        "w": 75,
+        "d": 0,
+        "l": 25,
+        "score": 0.75,
+        "ci": 0.08529805141829194,
+        "win_length": 9.04,
+        "score_as_first": 1.0,
+        "score_as_second": 0.5,
+        "mean_length": 9.27
+      },
+      "ab2": {
+        "w": 68,
+        "d": 10,
+        "l": 22,
+        "score": 0.73,
+        "ci": 0.08172010372934774,
+        "win_length": 26.058823529411764,
+        "score_as_first": 0.68,
+        "score_as_second": 0.78,
+        "mean_length": 28.04
+      },
+      "ab4": {
+        "w": 56,
+        "d": 7,
+        "l": 37,
+        "score": 0.595,
+        "ci": 0.093122139844899,
+        "win_length": 30.553571428571427,
+        "score_as_first": 0.66,
+        "score_as_second": 0.53,
+        "mean_length": 31.27
+      }
+    },
+    "4": {
+      "random": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 11.16,
+        "score_as_first": 1.0,
+        "score_as_second": 1.0,
+        "mean_length": 11.16
+      },
+      "blocker": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 14.64,
+        "score_as_first": 1.0,
+        "score_as_second": 1.0,
+        "mean_length": 14.64
+      },
+      "greedy": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 11.6,
+        "score_as_first": 1.0,
+        "score_as_second": 1.0,
+        "mean_length": 11.6
+      },
+      "ab2": {
+        "w": 82,
+        "d": 10,
+        "l": 8,
+        "score": 0.87,
+        "ci": 0.05846910260638485,
+        "win_length": 29.463414634146343,
+        "score_as_first": 0.93,
+        "score_as_second": 0.81,
+        "mean_length": 31.25
+      },
+      "ab4": {
+        "w": 69,
+        "d": 5,
+        "l": 26,
+        "score": 0.715,
+        "ci": 0.08615243947958076,
+        "win_length": 28.652173913043477,
+        "score_as_first": 0.54,
+        "score_as_second": 0.89,
+        "mean_length": 31.2
+      }
+    }
+  }
+}
