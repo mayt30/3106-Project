@@ -1,9 +1,11 @@
 """Identification: how well and how fast does the belief tracker work out who it is playing?
 
 A player (A1 minimax by default) plays `--games` games against each of the five
-noisy opponent types while a `BeliefTracker` silently watches the opponent's
-moves.  The belief does not influence play here; it is only measured.  After
-every opponent move we record the posterior and report
+noisy opponent types while a `BeliefTracker` watches the opponent's moves.  For
+the minimax and random players the belief does not influence play and is only
+measured; with `--player adaptive` the adaptive agent plays, and its own belief
+steers its moves (the tracker here records the same posterior).  After every
+opponent move we record the posterior and report
 
 * top-1 accuracy after N opponent moves,
 * how many opponent moves until P(true type) first reaches a threshold,
@@ -16,6 +18,7 @@ not counted as a correct guess for whichever type happens to be listed first.
 
 Run:  python -m experiments.identification --games 100
       python -m experiments.identification --games 100 --player random
+      python -m experiments.identification --games 100 --player adaptive
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ import sys
 from typing import Dict, List
 
 from c4 import metrics, plots
-from c4.agents import MinimaxAgent, RandomAgent
+from c4.agents import AdaptiveAgent, MinimaxAgent, RandomAgent
 from c4.belief import BeliefTracker
 from c4.game import play_game
 from c4.opponents import TYPE_NAMES, NoisyOpponent, Policy, make_policies
@@ -97,7 +100,7 @@ def pct(x: float) -> str:
 def main() -> None:
     p = argparse.ArgumentParser(description="Opponent identification experiment")
     p.add_argument("--games", type=int, default=100, help="games per opponent type (default: %(default)s)")
-    p.add_argument("--player", choices=["minimax", "random"], default="minimax",
+    p.add_argument("--player", choices=["minimax", "random", "adaptive"], default="minimax",
                    help="who plays against the opponent while the belief watches (default: %(default)s)")
     p.add_argument("--depth", type=int, default=3, help="minimax depth (default: %(default)s)")
     p.add_argument("--eps", type=float, default=0.1, help="real opponent noise (default: %(default)s)")
@@ -113,7 +116,12 @@ def main() -> None:
     eps_model = args.eps if args.eps_model is None else args.eps_model
 
     policies = make_policies()
-    player = MinimaxAgent(args.depth) if args.player == "minimax" else RandomAgent()
+    if args.player == "minimax":
+        player = MinimaxAgent(args.depth)
+    elif args.player == "random":
+        player = RandomAgent()
+    else:
+        player = AdaptiveAgent({n: NoisyOpponent(policies[n], eps_model) for n in TYPE_NAMES}, args.depth)
     results = [
         run_game(player, policies, opp, g, args.eps, eps_model, args.seed)
         for opp in TYPE_NAMES for g in range(args.games)

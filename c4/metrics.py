@@ -46,6 +46,21 @@ def mean_win_length(results: Results) -> Optional[float]:
     return sum(lengths) / len(lengths) if lengths else None
 
 
+def transfer_ratio(
+    baseline: float, oracle: float, adaptive: float, min_gap: float
+) -> Optional[float]:
+    """Fraction of the oracle's improvement over the baseline that the adaptive
+    agent recovers: (adaptive - baseline) / (oracle - baseline).
+
+    Returns None when the oracle is not meaningfully better than the baseline
+    (|gap| < min_gap), since the ratio is then dominated by noise.
+    """
+    gap = oracle - baseline
+    if abs(gap) < min_gap:
+        return None
+    return (adaptive - baseline) / gap
+
+
 # ------------------------------------------------------------- identification
 def _true_idx(r: dict) -> int:
     return TYPE_NAMES.index(r["opp"])

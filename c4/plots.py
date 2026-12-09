@@ -66,3 +66,24 @@ def confusion_heatmap(counts: Dict[str, Dict[str, float]], out_dir: str, title: 
     ax.set_title(title)
     fig.colorbar(im, ax=ax, fraction=0.046)
     return _save(fig, out_dir, name)
+
+
+def grouped_bars(
+    groups: Sequence[str], series: Dict[str, Sequence[float]], out_dir: str, name: str,
+    ylabel: str, title: str, errors: Optional[Dict[str, Sequence[float]]] = None,
+) -> Optional[str]:
+    """One group of bars per entry in `groups`, one bar per series (with optional error bars)."""
+    if plt is None:
+        return None
+    fig, ax = plt.subplots(figsize=(7, 4))
+    k = len(series)
+    width = 0.8 / k
+    for i, (label, ys) in enumerate(series.items()):
+        xs = [g + (i - (k - 1) / 2) * width for g in range(len(groups))]
+        err = errors.get(label) if errors else None
+        ax.bar(xs, ys, width, label=label, yerr=err, capsize=2)
+    ax.set_xticks(range(len(groups)), groups)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=k, frameon=False)  # below the bars
+    return _save(fig, out_dir, name)
