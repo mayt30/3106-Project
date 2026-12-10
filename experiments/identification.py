@@ -93,6 +93,11 @@ def print_table(headers, rows, title: str = "") -> None:
             print("  ".join("-" * w for w in widths))
 
 
+def fmt_count(v: float) -> str:
+    """Whole numbers as integers; shared-credit fractions to one decimal place."""
+    return f"{v:.0f}" if abs(v - round(v)) < 1e-9 else f"{v:.1f}"
+
+
 def pct(x: float) -> str:
     return "n/a" if x != x else f"{100 * x:.0f}%"
 
@@ -160,7 +165,7 @@ def main() -> None:
     for label, n in ((f"after opponent move {args.confusion_at}", args.confusion_at), ("at end of game", None)):
         counts = metrics.confusion_matrix(results, n)
         confusions[label] = counts
-        rows = [[t] + [f"{counts[t][g]:g}" for g in TYPE_NAMES] for t in TYPE_NAMES]
+        rows = [[t] + [fmt_count(counts[t][g]) for g in TYPE_NAMES] for t in TYPE_NAMES]
         print_table(["true \\ guess"] + list(TYPE_NAMES), rows, f"Confusion matrix ({label})")
 
     # --- separability (KL) -----------------------------------------------------
