@@ -1,0 +1,46 @@
+Player: adaptive(depth=3); 100 games per opponent; true noise 0.1, tracker assumes 0.1
+
+Top-1 accuracy after N opponent moves  (games lasting that long in brackets)
+true type        N=1        N=2        N=3       N=5        N=8       N=10       N=15
+---------  ---------  ---------  ---------  --------  ---------  ---------  ---------
+random     45% (100)  48% (100)  58% (100)  46% (35)   36% (11)    38% (4)    n/a (0)
+blocker    43% (100)  46% (100)  58% (100)  86% (77)   92% (46)   93% (14)    n/a (0)
+greedy     31% (100)  69% (100)  96% (100)  96% (47)  100% (43)   98% (43)   100% (1)
+ab2        29% (100)  50% (100)  79% (100)  97% (98)  100% (85)  100% (79)  100% (47)
+ab4        32% (100)  44% (100)  72% (100)  96% (99)  100% (96)  100% (83)  100% (27)
+
+Opponent moves until P(true type) >= 90%
+true type  reached 90%  median moves  mean moves
+---------  -----------  ------------  ----------
+random             43%           4.0         4.2
+blocker            39%           8.0         7.7
+greedy             97%           4.0         3.2
+ab2                97%           3.0         3.6
+ab4                96%           4.0         3.9
+
+Confusion matrix (after opponent move 8)
+true \ guess  random  blocker  greedy  ab2  ab4
+------------  ------  -------  ------  ---  ---
+random             4        7       0    0    0
+blocker          1.5     42.5       0    1    1
+greedy             0        0      43    0    0
+ab2                0        0       0   85    0
+ab4                0        0       0    0   96
+
+Confusion matrix (at end of game)
+true \ guess  random  blocker  greedy  ab2  ab4
+------------  ------  -------  ------  ---  ---
+random          81.5     14.5       4    0    0
+blocker           14       83       2    1    0
+greedy             1        0      98    1    0
+ab2                2        0       0   98    0
+ab4                1        0       0    1   98
+
+Mean per-move KL(true || model) in nats  (small = hard to tell apart)
+true \ model  random  blocker  greedy    ab2    ab4
+------------  ------  -------  ------  -----  -----
+random             -    0.370   1.695  1.540  1.513
+blocker        0.304        -   1.821  1.360  1.319
+greedy         1.372    1.625       -  1.613  1.550
+ab2            1.141    0.970   2.139      -  0.918
+ab4            1.182    1.129   1.964  1.213      -

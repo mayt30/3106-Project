@@ -1,0 +1,160 @@
+{
+  "args": {
+    "games": 100,
+    "depth": 3,
+    "eps": 0.1,
+    "eps_model": null,
+    "seed": 0,
+    "opponents": [
+      "random",
+      "blocker",
+      "greedy",
+      "ab2",
+      "ab4"
+    ],
+    "out": "results",
+    "no_plots": false
+  },
+  "summary": {
+    "random": {
+      "minimax": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 11.48
+      },
+      "known": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 8.72
+      },
+      "adaptive": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 9.66
+      },
+      "transfer_score": null,
+      "transfer_length": 0.6594202898550726
+    },
+    "blocker": {
+      "minimax": {
+        "w": 97,
+        "d": 0,
+        "l": 3,
+        "score": 0.97,
+        "ci": 0.033603535167561996,
+        "win_length": 14.824742268041238
+      },
+      "known": {
+        "w": 100,
+        "d": 0,
+        "l": 0,
+        "score": 1.0,
+        "ci": 0.0,
+        "win_length": 14.26
+      },
+      "adaptive": {
+        "w": 99,
+        "d": 0,
+        "l": 1,
+        "score": 0.99,
+        "ci": 0.0196,
+        "win_length": 14.404040404040405
+      },
+      "transfer_score": 0.6666666666666666,
+      "transfer_length": null
+    },
+    "greedy": {
+      "minimax": {
+        "w": 75,
+        "d": 0,
+        "l": 25,
+        "score": 0.75,
+        "ci": 0.08529805141829194,
+        "win_length": 9.04
+      },
+      "known": {
+        "w": 88,
+        "d": 0,
+        "l": 12,
+        "score": 0.88,
+        "ci": 0.06401333194473371,
+        "win_length": 13.295454545454545
+      },
+      "adaptive": {
+        "w": 88,
+        "d": 0,
+        "l": 12,
+        "score": 0.88,
+        "ci": 0.06401333194473371,
+        "win_length": 13.204545454545455
+      },
+      "transfer_score": 1.0,
+      "transfer_length": 0.9786370433668022
+    },
+    "ab2": {
+      "minimax": {
+        "w": 68,
+        "d": 10,
+        "l": 22,
+        "score": 0.73,
+        "ci": 0.08172010372934774,
+        "win_length": 26.058823529411764
+      },
+      "known": {
+        "w": 68,
+        "d": 5,
+        "l": 27,
+        "score": 0.705,
+        "ci": 0.08709316734382669,
+        "win_length": 25.75
+      },
+      "adaptive": {
+        "w": 67,
+        "d": 4,
+        "l": 29,
+        "score": 0.69,
+        "ci": 0.08895023236835212,
+        "win_length": 25.492537313432837
+      },
+      "transfer_score": null,
+      "transfer_length": null
+    },
+    "ab4": {
+      "minimax": {
+        "w": 56,
+        "d": 7,
+        "l": 37,
+        "score": 0.595,
+        "ci": 0.093122139844899,
+        "win_length": 30.553571428571427
+      },
+      "known": {
+        "w": 70,
+        "d": 3,
+        "l": 27,
+        "score": 0.715,
+        "ci": 0.08727120390084595,
+        "win_length": 24.271428571428572
+      },
+      "adaptive": {
+        "w": 72,
+        "d": 1,
+        "l": 27,
+        "score": 0.725,
+        "ci": 0.08740449333155278,
+        "win_length": 24.27777777777778
+      },
+      "transfer_score": 1.0833333333333335,
+      "transfer_length": 0.9989893247425936
+    }
+  }
+}

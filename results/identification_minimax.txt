@@ -44,5 +44,3 @@ blocker        0.332        -   1.960  1.307  1.316
 greedy         1.318    1.617       -  1.241  1.175
 ab2            1.120    0.954   2.127      -  0.882
 ab4            1.110    1.023   1.901  0.773      -
-
-saved results/identification_minimax.json

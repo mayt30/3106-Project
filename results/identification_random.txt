@@ -28,13 +28,13 @@ ab2                0        0       0   25     1
 ab4                0        0       1  0.5  20.5
 
 Confusion matrix (at end of game)
-true \ guess  random  blocker   greedy      ab2      ab4
-------------  ------  -------  -------  -------  -------
-random          89.5     10.5        0        0        0
-blocker            8       85        2      2.5      2.5
-greedy             0        0  92.8333  4.33333  2.83333
-ab2                0        1        2       79       18
-ab4                0        1        7       18       74
+true \ guess  random  blocker  greedy  ab2  ab4
+------------  ------  -------  ------  ---  ---
+random          89.5     10.5       0    0    0
+blocker            8       85       2  2.5  2.5
+greedy             0        0    92.8  4.3  2.8
+ab2                0        1       2   79   18
+ab4                0        1       7   18   74
 
 Mean per-move KL(true || model) in nats  (small = hard to tell apart)
 true \ model  random  blocker  greedy    ab2    ab4
@@ -44,5 +44,3 @@ blocker        0.297        -   1.601  1.299  1.287
 greedy         1.452    1.367       -  1.603  1.542
 ab2            1.369    1.120   1.338      -  0.734
 ab4            1.376    1.118   1.207  0.631      -
-
-saved results/identification_random.json

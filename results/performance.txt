@@ -1,0 +1,29 @@
+
+Results over 100 games per cell (depth 3, noise 0.1, agents assume 0.1)
+opponent       agent     W/D/L  score ± 95% CI  mean win length
+--------  ----------  --------  --------------  ---------------
+random    A1 minimax   100/0/0   1.000 ± 0.000             11.5
+            A2 known   100/0/0   1.000 ± 0.000              8.7
+            adaptive   100/0/0   1.000 ± 0.000              9.7
+blocker   A1 minimax    97/0/3   0.970 ± 0.034             14.8
+            A2 known   100/0/0   1.000 ± 0.000             14.3
+            adaptive    99/0/1   0.990 ± 0.020             14.4
+greedy    A1 minimax   75/0/25   0.750 ± 0.085              9.0
+            A2 known   88/0/12   0.880 ± 0.064             13.3
+            adaptive   88/0/12   0.880 ± 0.064             13.2
+ab2       A1 minimax  68/10/22   0.730 ± 0.082             26.1
+            A2 known   68/5/27   0.705 ± 0.087             25.8
+            adaptive   67/4/29   0.690 ± 0.089             25.5
+ab4       A1 minimax   56/7/37   0.595 ± 0.093             30.6
+            A2 known   70/3/27   0.715 ± 0.087             24.3
+            adaptive   72/1/27   0.725 ± 0.087             24.3
+
+Share of A2's gain over A1 that the adaptive agent recovers
+(n/a = A2 is not meaningfully better than A1 on that metric)
+opponent  A2-A1 score  adapt-A1 score  transfer (score)  A1-A2 win len  A1-adapt win len  transfer (win len)
+--------  -----------  --------------  ----------------  -------------  ----------------  ------------------
+random         +0.000          +0.000               n/a           +2.8              +1.8                0.66
+blocker        +0.030          +0.020              0.67           +0.6              +0.4                 n/a
+greedy         +0.130          +0.130              1.00           -4.3              -4.2                0.98
+ab2            -0.025          -0.040               n/a           +0.3              +0.6                 n/a
+ab4            +0.120          +0.130              1.08           +6.3              +6.3                1.00
