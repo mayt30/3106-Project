@@ -1,0 +1,8 @@
+
+Two-way identification of hard pairs, 200 games per type (games lasting that long in brackets)
+true type             player        N=3        N=5        N=8        N=12  reached 90%  median moves
+-------------------  -------  ---------  ---------  ---------  ----------  -----------  ------------
+random (vs blocker)   random  52% (200)  66% (192)  83% (157)    88% (73)          91%           6.0
+blocker (vs random)   random  54% (200)  60% (187)  74% (143)    85% (59)          48%           9.0
+ab2 (vs ab4)         minimax  86% (200)  90% (189)  99% (170)   99% (130)          93%           3.0
+ab4 (vs ab2)         minimax  92% (200)  97% (194)  99% (188)  100% (162)          95%           5.0

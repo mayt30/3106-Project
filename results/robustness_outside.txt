@@ -1,0 +1,21 @@
+
+Opponents outside the five modelled types
+opponent  A1 minimax W/D/L  adaptive W/D/L
+--------  ----------------  --------------
+ab3                 39/2/9          44/1/5
+centre              50/0/0          50/0/0
+switcher            49/0/1          49/0/1
+
+Mean belief after opponent move 5: which known type does the agent blame?
+true opponent  random  blocker  greedy   ab2   ab4
+-------------  ------  -------  ------  ----  ----
+ab3              0.07     0.12    0.04  0.51  0.26
+centre           0.34     0.31    0.19  0.08  0.08
+switcher         0.52     0.36    0.03  0.06  0.03
+
+Mean belief at end of game: which known type does the agent blame?
+true opponent  random  blocker  greedy   ab2   ab4
+-------------  ------  -------  ------  ----  ----
+ab3              0.09     0.21    0.02  0.44  0.23
+centre           0.50     0.18    0.26  0.04  0.02
+switcher         0.72     0.20    0.01  0.02  0.05

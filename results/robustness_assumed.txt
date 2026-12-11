@@ -1,0 +1,9 @@
+
+Top-1 accuracy after 5 opponent moves (games reaching it in brackets); true eps=0.1
+true type  assumes eps=0.01  assumes eps=0.1  assumes eps=0.3
+---------  ----------------  ---------------  ---------------
+random             50% (19)         53% (17)         42% (12)
+blocker            81% (32)         82% (34)         67% (33)
+greedy             96% (24)         96% (23)        100% (23)
+ab2                94% (49)         99% (50)         79% (47)
+ab4                95% (50)         96% (50)         73% (47)

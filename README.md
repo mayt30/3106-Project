@@ -8,13 +8,15 @@ depth-limited alpha-beta agent (A1 in the proposal), the five noisy opponent
 types, a baseline experiment measuring A1 against each of them, the Bayesian
 belief tracker over opponent type, an experiment measuring how quickly and how
 reliably that belief identifies the opponent, expectimax search, the adaptive
-agent and the known-type agent (A2), and an experiment comparing all three
-agents.
+agent and the known-type agent (A2), an experiment comparing all three
+agents, and robustness experiments (wrong noise levels, opponents outside the five
+modelled types, and the hard-to-tell-apart pairs).
 
 Python >= 3.10, standard library only.
 
 ```
 python -m pytest tests -q     # run the tests
+python demo.py                # the demo: watch the agent infer its opponent live
 python play.py                # play against the alpha-beta agent (you are X)
 python play.py --second --depth 5
 python -m experiments.baseline --games 100 --depth 2 3 4   # A1 vs each opponent type
@@ -22,6 +24,8 @@ python -m experiments.identification --games 100           # how well is the opp
 python -m experiments.identification --games 100 --player random
 python -m experiments.identification --games 100 --player adaptive
 python -m experiments.performance --games 100               # A1 vs A2 vs adaptive agent
+python -m experiments.robustness --games 50                 # all four robustness parts
+python -m experiments.robustness --part pairs --pair-games 200
 ```
 
 The core code needs only the standard library. `matplotlib` is optional and only
@@ -36,15 +40,17 @@ used for the figures written by the experiment scripts.
 | `c4/search.py` | negamax alpha-beta with centre-first move ordering, and expectimax against an opponent model; both use the same bounded utilities |
 | `c4/agents.py` | `MinimaxAgent` (A1), `KnownTypeAgent` (A2), `AdaptiveAgent`, and a `RandomAgent` for testing |
 | `c4/game.py` | game loop between two players; calls optional `reset()` / `observe()` hooks so an agent can watch its opponent |
-| `c4/opponents.py` | the five opponent types as move distributions, and `NoisyOpponent` (policy + epsilon-noise) |
+| `c4/opponents.py` | the five opponent types as move distributions, `NoisyOpponent` (policy + epsilon-noise), and three opponents outside the five (`ab3`, `centre`, `switcher`) for the robustness experiments |
 | `c4/belief.py` | `BeliefTracker`: Bayesian posterior over opponent types, updated after every observed opponent move |
 | `c4/metrics.py` | wins/draws/losses, score with confidence interval, win length; identification accuracy, moves-to-threshold, confusion matrix, per-move KL |
 | `c4/plots.py` | optional figures (belief curves, confusion heatmap, grouped bars) |
 | `experiments/baseline.py` | plays A1 against every opponent type and records the results |
 | `experiments/identification.py` | plays games with a belief tracker watching the opponent (A1, a random player, or the adaptive agent playing); measures identification accuracy, speed and confusion |
 | `experiments/performance.py` | A1 vs A2 vs the adaptive agent against each opponent type, with the share of A2's gain the adaptive agent recovers |
+| `experiments/robustness.py` | four parts: real noise differs from assumed, assumed noise is wrong, opponents outside the five types, two-way identification of the hard pairs |
 | `play.py` | terminal game: human vs alpha-beta |
-| `tests/` | win detection in all four directions, no wrap-around between columns, full columns, pruning correctness, tactical play, agent vs random; opponent distributions, noise formula, sampling; belief updates against hand-computed Bayes, convergence on the true type, identification metrics (including tie handling), expectimax against hand-computed expectations, the adaptive agent matching A2 when its belief is certain, game-loop hooks, reproducibility of the experiments |
+| `demo.py` | the demo: the adaptive agent plays a chosen opponent (or you) and its belief over the five types is shown as bars after every opponent move |
+| `tests/` | win detection in all four directions, no wrap-around between columns, full columns, pruning correctness, tactical play, agent vs random; opponent distributions, noise formula, sampling; belief updates against hand-computed Bayes, convergence on the true type, identification metrics (including tie handling), expectimax against hand-computed expectations, the adaptive agent matching A2 when its belief is certain, game-loop hooks, the out-of-family opponents, two-way (pairwise) identification metrics, the demo's belief display, menu, human input and quitting, reproducibility of the experiments |
 | `results/` | output of the experiment scripts (JSON, text tables, figures) |
 
 ## Design notes
@@ -229,6 +235,92 @@ probably because tiny floating-point differences in `tanh`/`log` change how
 near-ties between moves break. The tables show one run; `results/performance.json`
 holds its exact numbers.
 
+## Robustness results
+
+`python -m experiments.robustness --games 50` (adaptive agent and A1 at depth 3).
+The agent always models the five types with noise 0.1 unless stated. Accuracy is
+top-1 after 5 opponent moves, with ties sharing credit; the number of games that
+lasted that long is in the full output (`results/robustness_*.txt`). With 50 games
+per cell, differences below about 0.1 in score are within noise, and as before the
+adaptive agent's numbers can differ by a few games between machines.
+
+**Real noise differs from the assumed 0.1.** Mean accuracy over the five types falls
+from about 0.90 at noise 0 to 0.84 to 0.85 at 0.05 and 0.1, 0.82 at 0.2, 0.68 at 0.3
+and 0.49 at 0.5 (`results/robustness_noise.png`). The types that are identified well
+at noise 0.1 degrade most: `ab2` goes from 99% at noise 0.1 to 33% at 0.5, `ab4` from
+96% to 54% and `greedy` from 96% to 43%. The playing-strength gain over A1 moves the
+other way for `ab4`: the adaptive agent beats A1 by +0.47 in score against a
+noise-free `ab4`, +0.20 at 0.05, +0.13 at 0.1, +0.09 at 0.2, and about zero from 0.3
+(`greedy`: +0.30 at noise 0 and 0.05, then +0.04 to +0.10). Opponents that are *less*
+noisy than assumed are the easiest to exploit. Against `ab2` there is no consistent
+gain: the sign flips between noise levels (+0.07 at 0, -0.16 at 0.1). With 50 games
+per cell that is within noise; the 100-game performance run, which includes these
+same 50 games, gives -0.04 at noise 0.1.
+
+**Wrongly assumed noise (real noise 0.1).** Assuming 0.01 or 0.1 gives similar
+accuracy (for example `ab4` 95% and 96%, `ab2` 94% and 99%), but assuming 0.3 hurts
+`ab4` (73%), `ab2` (79%) and `blocker` (67%): over-estimating the noise makes the
+agent discount the informative moves of the precise types.
+
+**Opponents outside the five types** (50 games each):
+
+| opponent | A1 W/D/L | adaptive W/D/L | where the belief goes (end of game) |
+|---|---|---|---|
+| `ab3` (alpha-beta depth 3) | 39/2/9 | 44/1/5 | `ab2` 0.44, `ab4` 0.23, `blocker` 0.21 |
+| `centre` (tactics-blind, prefers the centre) | 50/0/0 | 50/0/0 | `random` 0.50, `greedy` 0.26, `blocker` 0.18 |
+| `switcher` (random, then `ab4` after 12 stones) | 49/0/1 | 49/0/1 | `random` 0.72, `blocker` 0.20 |
+
+The agent blames the *nearest* known type: `ab3` is mostly read as `ab2` or `ab4`,
+and `centre`, which matches none of the types, leaves the belief spread out with no
+clear winner. The `switcher` violates the assumption that one fixed type plays the
+whole game: the belief stays on `random` (the early behaviour) even after the
+opponent starts playing like `ab4`, probably because games end soon after the
+switch and the early evidence outweighs it. None of the three hurts the agent's
+results here, since A1 already beats them, so the interesting output is the
+belief, not the win count.
+
+**Hard-to-tell-apart pairs** (`--part pairs`, 200 games per type). The sparring
+partner is chosen to keep games long: a random player for `random` vs `blocker`,
+minimax for `ab2` vs `ab4`. Accuracy is the two-way choice between the pair only,
+and "reached 90%" means P(true) / (P(true) + P(other)) reaches 0.9.
+
+| true type | player | N=3 | N=5 | N=8 | N=12 | reached 90% | median moves |
+|---|---|---|---|---|---|---|---|
+| `random` (vs `blocker`) | random | 52% | 66% | 83% | 88% | 91% | 6 |
+| `blocker` (vs `random`) | random | 54% | 60% | 74% | 85% | 48% | 9 |
+| `ab2` (vs `ab4`) | minimax | 86% | 90% | 99% | 99% | 93% | 3 |
+| `ab4` (vs `ab2`) | minimax | 92% | 97% | 99% | 100% | 95% | 5 |
+
+`random` vs `blocker` is the genuinely hard pair, and the difficulty is lopsided:
+a blocker only differs from a random player in positions that offer a win or a
+block, so the belief reaches `blocker` slowly (48% of games reach 90%, median 9
+moves) while a stretch of unblocked threats moves it to `random` quickly. `ab2` vs
+`ab4` separate within 3 to 5 moves once the games are long enough.
+
+## Demo
+
+```
+python demo.py                          # pick an opponent from a menu
+python demo.py --opponent ab4           # random | blocker | greedy | ab2 | ab4
+python demo.py --opponent human         # you are the opponent
+python demo.py --opponent switcher      # an opponent the agent has no model for (also ab3, centre)
+```
+
+The adaptive agent (X) plays the chosen opponent (O). It starts with equal belief in
+the five types, and after every opponent move the demo prints the board and the
+agent's updated belief as bars. The true type is marked beside its bar, and at the
+end the demo shows the agent's final guess and how many opponent moves it took for the
+belief in the true type to reach 90%.
+
+Options for presenting: `--step` waits for Enter after each opponent move,
+`--delay 1.5` pauses after every move, `--hide-truth` leaves the true type unmarked
+during the game (it is revealed at the end), `--first opponent` lets the opponent
+move first, `--seed 3` replays the same game, `--depth` and `--eps` change the agent's
+search depth and the noise level. Against a human the type is never revealed, so the
+bars show what the agent makes of your play: try blocking every threat, or ignoring
+them, and watch `blocker`, `random` and `greedy` trade places. Output is plain ASCII,
+so it displays correctly in any terminal.
+
 ## Status
 
 - [x] Connect 4 simulator with win detection and tests
@@ -240,5 +332,5 @@ holds its exact numbers.
 - [x] Identification experiments (accuracy by move, moves to threshold, confusion matrix)
 - [x] Adaptive agent and known-type agent (A2)
 - [x] Playing-strength comparison (A1 vs A2 vs adaptive)
-- [ ] Robustness experiments (wrong noise level, opponents outside the five types)
-- [ ] Demo
+- [x] Robustness experiments (wrong noise level, opponents outside the five types, hard pairs)
+- [x] Demo
