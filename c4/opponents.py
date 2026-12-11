@@ -15,10 +15,11 @@ Deterministic types break ties uniformly at random, which is part of ``pi``.
 """
 from __future__ import annotations
 
+import math
 import random
 from typing import Dict, List
 
-from .board import Board
+from .board import WIDTH, Board
 from .heuristics import greedy_score
 from .search import root_scores
 
@@ -98,6 +99,39 @@ class AlphaBetaPolicy(Policy):
         return _uniform([c for c, s in scores.items() if s == best])
 
 
+# ---- policies OUTSIDE the five modelled types (robustness experiments) ------
+class CentreBiasedPolicy(Policy):
+    """Tactics-blind player that prefers central columns: softmax over -|c - 3|."""
+
+    name = "centre"
+
+    def __init__(self, temperature: float = 1.0):
+        super().__init__()
+        self.temperature = temperature
+
+    def _compute(self, board: Board) -> Dist:
+        legal = board.legal_moves()
+        w = {c: math.exp(-abs(c - WIDTH // 2) / self.temperature) for c in legal}
+        z = sum(w.values())
+        return {c: v / z for c, v in w.items()}
+
+
+class SwitchPolicy(Policy):
+    """Plays `early` until `switch_at` stones are on the board, then `late`.
+
+    The behaviour depends on the stage of the game, so the 'one fixed type per
+    game' assumption of the belief tracker is deliberately violated.
+    """
+
+    def __init__(self, early: Policy, late: Policy, switch_at: int):
+        super().__init__()
+        self.early, self.late, self.switch_at = early, late, switch_at
+        self.name = f"{early.name}->{late.name}@{switch_at}"
+
+    def _compute(self, board: Board) -> Dist:
+        return (self.early if board.moves < self.switch_at else self.late).dist(board)
+
+
 class NoisyOpponent:
     """A policy plus epsilon-noise.  Plays like any other player (`choose`) and
     also exposes the exact probability of every move (`move_probs`)."""
@@ -140,4 +174,20 @@ def make_policies() -> Dict[str, Policy]:
         "greedy": GreedyPolicy(),
         "ab2": AlphaBetaPolicy(2),
         "ab4": AlphaBetaPolicy(4),
+    }
+
+
+def make_outside_policies(policies: Dict[str, Policy]) -> Dict[str, Policy]:
+    """Opponents that are NOT among the five types the agent models.
+
+    * ``ab3``      alpha-beta of depth 3 (between the modelled ab2 and ab4)
+    * ``centre``   tactics-blind centre lover
+    * ``switcher`` plays randomly for the first 12 stones, then like ab4
+
+    Built from the given five so they share the same move caches.
+    """
+    return {
+        "ab3": AlphaBetaPolicy(3),
+        "centre": CentreBiasedPolicy(),
+        "switcher": SwitchPolicy(policies["random"], policies["ab4"], switch_at=12),
     }

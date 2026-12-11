@@ -87,3 +87,22 @@ def grouped_bars(
     ax.set_title(title)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.08), ncol=k, frameon=False)  # below the bars
     return _save(fig, out_dir, name)
+
+
+def lines(
+    xs: Sequence[float], series: Dict[str, Sequence[float]], out_dir: str, name: str,
+    xlabel: str, ylabel: str, title: str, ylim: Optional[tuple] = None,
+) -> Optional[str]:
+    """Simple line chart, one line per series."""
+    if plt is None:
+        return None
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for label, ys in series.items():
+        ax.plot(xs, ys, marker="o", ms=3, label=label)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    if ylim:
+        ax.set_ylim(*ylim)
+    ax.legend()
+    return _save(fig, out_dir, name)

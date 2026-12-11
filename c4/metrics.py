@@ -147,3 +147,42 @@ def mean_kl(results: Results) -> Dict[str, float]:
                 sums[j] += v
             count += 1
     return {n: (s / count if count else float("nan")) for n, s in zip(TYPE_NAMES, sums)}
+
+
+def pairwise_accuracy_at(results: Results, true_name: str, other_name: str, n: int) -> Tuple[float, int]:
+    """Two-way identification: among games against `true_name` lasting >= n opponent
+    moves, how often is the true type ranked above `other_name` after move n?
+    (Ties count half.)  Returns (accuracy, #games).  This isolates how hard it is to
+    tell one specific pair apart, ignoring the other three types."""
+    ti, oi = TYPE_NAMES.index(true_name), TYPE_NAMES.index(other_name)
+    eligible = [r for r in results if r["opp"] == true_name and len(r["beliefs"]) >= n]
+    if not eligible:
+        return float("nan"), 0
+    hits = 0.0
+    for r in eligible:
+        a, b = r["beliefs"][n - 1][ti], r["beliefs"][n - 1][oi]
+        if a > b + TIE_TOL:
+            hits += 1.0
+        elif abs(a - b) <= TIE_TOL:
+            hits += 0.5
+    return hits / len(eligible), len(eligible)
+
+
+def pairwise_moves_to_threshold(
+    results: Results, true_name: str, other_name: str, threshold: float
+) -> List[Optional[int]]:
+    """For each game against `true_name`, the number of opponent moves after which
+    P(true) / (P(true) + P(other)) first reaches `threshold` (None if never)."""
+    ti, oi = TYPE_NAMES.index(true_name), TYPE_NAMES.index(other_name)
+    out: List[Optional[int]] = []
+    for r in results:
+        if r["opp"] != true_name:
+            continue
+        hit = None
+        for i, b in enumerate(r["beliefs"]):
+            total = b[ti] + b[oi]
+            if total > 0 and b[ti] / total >= threshold:
+                hit = i + 1
+                break
+        out.append(hit)
+    return out
